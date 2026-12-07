@@ -1,13 +1,3 @@
-def get_number(prompt, low, high): #asks until the user enters a whole number between low and high.
-    while True: #keep asking until the number is valid.
-        try: #catch typing something that is not a number.
-            number = int(input(prompt).strip()) #gets the number and removes extra spaces.
-            if low <= number <= high: #condition if the number is in the valid range.
-                return number #give back the valid number.
-            print(f"Invalid number. Enter a number from {low} to {high}.") #the number was out of range.
-        except ValueError: #the entry was not a whole number.
-            print(f"Invalid entry. Enter a number from {low} to {high}.") #friendly error message.
-
 class ItemToPurchase:
     def __init__(self, name="none", price=0.0, quantity=0, description="none"): #constructor with default values.
         self.name = name #item name.
@@ -17,10 +7,11 @@ class ItemToPurchase:
 
     def print_item_cost(self): #display the item name, quantity, and total cost of the item.
         total_cost = self.price * self.quantity #calculate the total cost of the item.
-        print(f"{self.name} {self.quantity} @ ${self.price} = ${total_cost}") #same format as Milestone 6.
+        print(f"{self.name} {self.quantity} @ ${self.price:.2f} = ${total_cost:.2f}") #shows the price and the item total with two decimal places.
 
     def print_item_description(self): #display the item name and description.
         print(f"{self.name}: {self.description}") #display the name and description on one line.
+
 
 class ShoppingCart:
     def __init__(self, customer_name="none", current_date="January 1, 2020"): #constructor with the default values.
@@ -71,7 +62,7 @@ class ShoppingCart:
         else:
             for item in self.cart_items: #loop through each item in the cart.
                 item.print_item_cost() #display the name, quantity, and cost of the item.
-        print(f"Total: ${self.get_cost_of_cart()}") #display the total cost of the cart.
+        print(f"Total: ${self.get_cost_of_cart():.2f}") #display the total cost of the cart.
 
     def print_descriptions(self): #display the description of every item.
         print("OUTPUT ITEMS' DESCRIPTIONS") #display the heading.
@@ -79,6 +70,7 @@ class ShoppingCart:
         print("Item Descriptions") #display the subheading.
         for item in self.cart_items: #loop through each item in the cart.
             item.print_item_description() #display the name and description of the item.
+
 
 def print_menu(cart): #interact with the cart until the user quits.
     menu = (
@@ -127,17 +119,44 @@ def print_menu(cart): #interact with the cart until the user quits.
         elif choice != "q": #any other entry is invalid, and q is excluded so the program can quit.
             print("Invalid option. Please choose a, r, c, i, o, or q.") #display the error message.
 
-customer_name = input("Please type your name: ").strip() #prompt the user to enter their name.
-current_month = get_number("Please enter the current month from 1 to 12: ", 1, 12) #prompt for a valid month.
-days_in_month = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] #days in each month. Leap year is ignored for now.
-current_day = get_number(f"Please enter the current date from 1 to {days_in_month[current_month - 1]}: ", 1, days_in_month[current_month - 1]) #prompt for a valid day for that month.
-current_year = get_number("Please enter the current year from 00 to 99: ", 0, 99) #prompt for a valid two-digit year.
 
-month_names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] #month names.
-date_string = f"{month_names[current_month - 1]} {current_day}, 20{current_year:02d}" #the year is assumed to be 20xx.
+customer_name = input("Please type your name: ").strip() #prompt the user to enter their name.
+
+current_month = 0 #initialize the month so the loop starts.
+while current_month < 1 or current_month > 12: #condition to prompt the user until the month is valid.
+    try: #catch a month that is not a number.
+        current_month = int(input("Please enter the current month from 1 to 12: ").strip()) #prompt the user to enter the month from 1 to 12.
+        if current_month < 1 or current_month > 12: #condition if the number is outside the valid range.
+            print("Invalid month. Enter a month from 1 to 12.") #display the error message. The loop asks again.
+    except ValueError: #condition if the entry is not a whole number.
+        print("Invalid month. Enter a number from 1 to 12.") #display the error message. The month keeps its invalid value, so the loop asks again.
+
+days_in_month = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] #days in each month. Leap year is ignored for now.
+last_day = days_in_month[current_month - 1] #the last valid day for the month entered.
+
+current_day = 0 #initialize the day so the loop starts.
+while current_day < 1 or current_day > last_day: #condition to prompt the user until the day is valid.
+    try: #catch a day that is not a number.
+        current_day = int(input(f"Please enter the current date from 1 to {last_day}: ").strip()) #prompt the user to enter the day for that month.
+        if current_day < 1 or current_day > last_day: #condition if the number is outside the valid range.
+            print(f"Invalid date. Enter a date from 1 to {last_day}.") #display the error message. The loop asks again.
+    except ValueError: #condition if the entry is not a whole number.
+        print(f"Invalid date. Enter a number from 1 to {last_day}.") #display the error message. The day keeps its invalid value, so the loop asks again.
+
+current_year = -1 #initialize the year so the loop starts. It is -1 because 0 is a valid year.
+while current_year < 0 or current_year > 99: #condition to prompt the user until the year is valid.
+    try: #catch a year that is not a number.
+        current_year = int(input("Please enter the current year from 00 to 99: ").strip()) #prompt the user to enter the year from 00 to 99.
+        if current_year < 0 or current_year > 99: #condition if the number is outside the valid range.
+            print("Invalid year. Enter a year from 00 to 99.") #display the error message. The loop asks again.
+    except ValueError: #condition if the entry is not a whole number.
+        print("Invalid year. Enter a number from 00 to 99.") #display the error message. The year keeps its invalid value, so the loop asks again.
+
+month_names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] #month names used to convert the month number to a name.
+date_string = f"{month_names[current_month - 1]} {current_day}, 20{current_year:02d}" #build the date string. The year is assumed to be 20xx because the prompt only collects two digits.
 
 print("Customer name is", customer_name) #display the customer name.
 print("Today is", date_string) #display the date.
 
-cart = ShoppingCart(customer_name, date_string) #create the cart.
+cart = ShoppingCart(customer_name, date_string) #create the cart using the customer name and the date entered by the user.
 print_menu(cart) #start the menu.
